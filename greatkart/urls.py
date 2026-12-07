@@ -23,6 +23,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('',include('store.urls')),
     path('cart/', include('cart.urls')),
+    path('account/', include('account.urls')),
 ]
 
 
