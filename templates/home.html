@@ -43,6 +43,8 @@
 	{% endfor %}
 </div> <!-- row.// -->
 
+{% include 'pagination.html' with queryset=products custom_range=custom_range%}
+
 </div><!-- container // -->
 </section>
 <!-- ========================= SECTION  END// ========================= -->
