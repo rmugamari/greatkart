@@ -2,6 +2,20 @@ from .models import Product, Category
 from django.db.models import Q
 from django.core.paginator import Paginator, PageNotAnInteger, EmptyPage
 
+from django.utils.http import url_has_allowed_host_and_scheme
+
+
+def safe_next_redirect(request, fallback="dashboard"):
+    next_url = request.POST.get("next") or request.GET.get("next")
+    is_safe = bool(next_url) and url_has_allowed_host_and_scheme(
+        url=next_url,
+        allowed_hosts={request.get_host()},
+        require_https=request.is_secure(),
+    )
+    if is_safe:
+        return next_url
+    return fallback
+
 def search_products(request, category_slug=None):
     keyword = ''
     if 'keyword' in request.GET:

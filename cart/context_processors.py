@@ -7,8 +7,11 @@ def counter(request):
     else:
         count = 0
         try:
-            cart = Cart.objects.get(key=_cart_id(request))
-            cart_items = CartItem.objects.filter(cart=cart)
+            cart = Cart.objects.filter(key=_cart_id(request))
+            if request.user.is_authenticated:
+                cart_items = CartItem.objects.filter(user=request.user)
+            else:
+                cart_items = CartItem.objects.filter(cart=cart[:1])
             
             for item in cart_items:
                 count += item.quantity

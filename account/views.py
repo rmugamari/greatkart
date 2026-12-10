@@ -1,3 +1,4 @@
+
 from django.shortcuts import render, redirect
 from .forms import RegistrationForm
 from .models import Account
@@ -11,6 +12,15 @@ from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 from django.utils.encoding import force_bytes
 from django.contrib.auth.tokens import default_token_generator
 from django.core.mail import EmailMessage
+
+from cart.models import Cart, CartItem
+from cart.views import _cart_id
+
+from store.utils import safe_next_redirect
+
+from operator import attrgetter
+
+import requests
 
 # Create your views here.
 
@@ -61,12 +71,84 @@ def login(request):
     if request.method == 'POST':
         email = request.POST['email']
         password = request.POST['password']
+        
 
         user = auth.authenticate(email=email, password=password)
         if user is not None:
+            try:
+                cart = Cart.objects.get(key=_cart_id(request))
+                is_cart_exists = CartItem.objects.filter(cart=cart).exists()
+                if is_cart_exists:
+                    cartitems = CartItem.objects.filter(cart=cart)
+
+                    # Getting product variations by cart id
+                    product_variation = []
+                    # product_variation2 = []
+                    for item in cartitems:
+                        # variation = item.variations.all()
+                        # product_variation.append(list(variation))
+                        # product_variation.append(
+                        #     sorted(list(item.variations.all()), key=attrgetter("category"))
+                        # )
+                        product_variation.append(
+                            {
+                                'id': item.id,
+                                'quantity': item.quantity,
+                                'variation': sorted(list(item.variations.all()), key=attrgetter("category")),
+                            }
+                        )
+
+
+                    # Get the cart items under the user's name
+                    cartitems = CartItem.objects.filter(user=user)
+                    ex_var_list = []
+                    id = []
+                    for item in cartitems:
+                        # ex_var_list.append(list(item.variations.all()))
+                        ex_var_list.append(
+                            sorted(list(item.variations.all()), key=attrgetter("category"))
+                        )
+                        id.append(item.id)
+
+                    for pv in product_variation:
+                        if pv['variation'] in ex_var_list:
+                            index = ex_var_list.index(pv['variation'])
+                            item_id = id[index]
+                            item = CartItem.objects.get(id=item_id)
+                            item.quantity += pv['quantity']
+                            item.user = user
+                            item.save()
+                        else:
+                            # cartitems = CartItem.objects.filter(cart=cart)
+                            # for item in cartitems:
+                            #     item.user = user
+                            #     item.save()
+                            item = CartItem.objects.get(id=pv['id'])
+                            item.user = user
+                            item.save()
+            except:
+                pass
+
             auth.login(request, user)
             messages.success(request, 'You are now logged in!')
-            return redirect(request.GET['next'] if 'next' in request.GET else 'dashboard')
+            # return redirect(request.GET['next'] if 'next' in request.GET else 'dashboard')  --> this will work if it is get request
+            return redirect(safe_next_redirect(request))
+
+            # Another method handling next redirect
+            # pip install requests 
+
+            # url = request.META.get('HTTP_REFERER')
+            # try:
+            #     query = requests.utils.urlparse(url).query
+            #     params =dict(x.split('=') for x in query.split('&'))
+            #     if 'next' in params:
+            #         nextPage = params['next']
+            #         return redirect(nextPage)
+            # except:
+            #     pass
+
+            # return redirect('dashboard')
+
         else:
             messages.error(request, 'Invalid login credentials')
             return redirect('login')
