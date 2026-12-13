@@ -26,6 +26,12 @@
 <link href="{% static 'css/ui.css' %}" rel="stylesheet" type="text/css"/>
 <link href="{% static 'css/responsive.css' %}" rel="stylesheet" media="only screen and (max-width: 1200px)" />
 
+<!-- custom javascript -->
+<script src="{% static 'js/script.js' %}" type="text/javascript"></script>
+<script src="{% static 'js/main.js' %}" type="text/javascript"></script>
+
+<!-- PayPal Script -->
+<script src="https://www.paypal.com/sdk/js?client-id=AZTkbG6e6Odjt8MG0acPAoPQIjck2I-p4Gxs295tvC3ufHzoX2zwMdXepzUm7et4mbWz5AuTuAWA1hz0&currency=USD"></script>
 
 <script type="text/javascript">
 /// some script
@@ -50,7 +56,5 @@ $(document).ready(function() {
     {% include 'includes/footer.html' %}
 </body>
 
-<!-- custom javascript -->
-<script src="{% static 'js/script.js' %}" type="text/javascript"></script>
-<script src="{% static 'js/main.js' %}" type="text/javascript"></script>
+
 </html>

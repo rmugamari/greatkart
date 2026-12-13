@@ -42,7 +42,7 @@ INSTALLED_APPS = [
     'account',
     'store',
     'cart',
-
+    'order',
 ]
 
 MIDDLEWARE = [
@@ -168,4 +168,6 @@ MESSAGE_TAGS = {
 # EMAIL_HOST_USER = 'rmugam72@gmail.com'
 # EMAIL_HOST_PASSWORD = ''
 # EMAIL_USE_TLS = True
+
+SECURE_CROSS_ORIGIN_OPENER_POLICY = 'same-origin-allow-popups'
 

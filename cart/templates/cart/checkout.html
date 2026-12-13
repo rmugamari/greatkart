@@ -7,7 +7,8 @@
 <div class="container">
 {% include 'includes/alerts.html' %}
 <!-- ============================ COMPONENT 1 ================================= -->
-<form action="" method="POST">
+<form action="{% url 'placeorder' %}" method="POST">
+    {% csrf_token %}
 <div class="row">
 
 	<aside class="col-lg-6">
@@ -32,17 +33,17 @@
                     </div>
                     <div class="col form-group">
                         <label>Phone Number</label>
-                        <input type="text" class="form-control" name="phone_number" required />
+                        <input type="text" class="form-control" name="phone" required />
                     </div>
                 </div>    
                 <div class="form-row">
                     <div class="col form-group">
                         <label for="">Address Line1</label>
-                        <input type="text" class="form-control" name="address_line1" required />
+                        <input type="text" class="form-control" name="address_line_1" required />
                     </div>
                     <div class="col form-group">
                         <label>Address Line2</label>
-                        <input type="text" class="form-control" name="address_line2" />
+                        <input type="text" class="form-control" name="address_line_2" />
                     </div>
                 </div>    
                 <div class="form-row">
@@ -58,11 +59,15 @@
                         <label>Country</label>
                         <input type="text" class="form-control" name="country" required />
                     </div>
+                     <div class="col form-group">
+                        <label>Pincode</label>
+                        <input type="text" class="form-control" name="pincode" required />
+                    </div>
                 </div>    
                 <div class="form-row">
                     <div class="col form-group">
                         <label>Order Notes</label>
-                        <textarea rows="2" class="form-control" name="order_notes"></textarea>
+                        <textarea rows="2" class="form-control" name="order_note"></textarea>
                     </div>
                 </div>    
     
